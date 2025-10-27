@@ -21,6 +21,9 @@ uvicorn.pid
 log/
 logs/
 
+### API cache
+cache/
+
 ### OS/Editor junk
 .DS_Store
 .vscode/
@@ -29,3 +32,5 @@ logs/
 ### Misc temp
 *.tmp
 tmp/
+
+*.json
