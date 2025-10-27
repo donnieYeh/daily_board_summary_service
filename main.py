@@ -18,6 +18,27 @@ API_KEY = os.environ.get("API_KEY", "changeme")
 
 app = FastAPI(title="Industry Boards Kline Service", version="1.0.0")
 
+
+def _mask_key(value: str) -> str:
+    try:
+        v = str(value or "")
+    except Exception:
+        v = ""
+    if len(v) <= 8:
+        return "***" if v else ""
+    return f"{v[:4]}...{v[-4:]}"
+
+
+@app.on_event("startup")
+def _log_api_key_startup():
+    # Control whether to print full API key via env flag to avoid accidental leakage
+    log_full = os.environ.get("API_KEY_LOG_FULL", "0").lower() in {"1", "true", "yes"}
+    shown = API_KEY if log_full else _mask_key(API_KEY)
+    src = "ENV:API_KEY" if "API_KEY" in os.environ else "default"
+    print(f"[startup] Using API key ({src}): {shown}")
+    if not log_full:
+        print("[startup] Set API_KEY_LOG_FULL=1 to print full key (use with care)")
+
 class Candle(BaseModel):
     date: str
     open: float
