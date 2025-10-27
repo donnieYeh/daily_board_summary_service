@@ -1,0 +1,31 @@
+### Virtual environments
+.venv/
+.venv-linux/
+.venv*/
+
+### Python cache/artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+### Logs and PID files
+*.log
+*.pid
+uvicorn.out.log
+uvicorn.err.log
+uvicorn.pid
+log/
+logs/
+
+### OS/Editor junk
+.DS_Store
+.vscode/
+.idea/
+
+### Misc temp
+*.tmp
+tmp/
