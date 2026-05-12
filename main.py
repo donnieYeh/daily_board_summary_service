@@ -3,9 +3,10 @@
 # Run: uvicorn main:app --host 0.0.0.0 --port 8000
 import os
 import json
+from fastapi import FastAPI, HTTPException, Query, Header
+from fastapi.responses import FileResponse
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any
-from fastapi import FastAPI, HTTPException, Query, Header
 from pydantic import BaseModel
 import pandas as pd
 
@@ -14,9 +15,15 @@ try:
 except Exception as e:
     ak = None
 
-API_KEY = os.environ.get("API_KEY", "changeme")
+API_KEY = os.environ.get("API_KEY", "")
+AUTH_ENABLED = os.environ.get("AUTH_ENABLED", "true").lower() in {"1", "true", "yes"}
 
 app = FastAPI(title="Industry Boards Kline Service", version="1.0.0")
+
+
+@app.get("/")
+def read_root():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))
 
 
 def _mask_key(value: str) -> str:
@@ -55,7 +62,11 @@ class BoardSeries(BaseModel):
     candles: List[Candle]
 
 def _auth(x_api_key: Optional[str]):
-    if API_KEY and x_api_key != API_KEY:
+    if not AUTH_ENABLED:
+        return
+    if not API_KEY:
+        return
+    if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
 
 def _boards_df() -> pd.DataFrame:

@@ -1,0 +1,16 @@
+services:
+  boards-kline:
+    image: python:3.10-slim
+    container_name: boards-kline
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "pip install -q -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000"
+    environment:
+      - API_KEY=${API_KEY}
+      - AUTH_ENABLED=${AUTH_ENABLED:-true}
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

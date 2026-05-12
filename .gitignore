@@ -34,3 +34,7 @@ cache/
 tmp/
 
 *.json
+venv/
+
+### Environment
+.env
